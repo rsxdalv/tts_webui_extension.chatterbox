@@ -3,6 +3,10 @@ import gradio as gr
 
 def extension__tts_generation_webui():
     ui_wrapper()
+    from .openai_api_adapter import register
+
+    register()
+
     return {
         "package_name": "extension_chatterbox",
         "name": "Chatterbox",

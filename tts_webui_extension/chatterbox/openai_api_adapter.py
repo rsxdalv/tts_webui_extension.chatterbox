@@ -16,8 +16,9 @@ Behaviour kept from the in-process adapter of the OpenAI TTS API extension
 
 ``_stream_fn`` serves requests with ``stream: true`` (the in-process adapter's
 ``_chatterbox_streaming_adapter``): a streamed WAV, the header with the first chunk's
-sample rate and then 16-bit PCM for every chunk the engine's ``tts_stream`` yields. As
-there, ``chunked`` is not defaulted on: the engine yields as it generates.
+sample rate and then 16-bit PCM for every chunk the engine's ``tts_stream`` yields. The
+engine yields one piece of audio per text chunk, not per token, so ``chunked`` defaults
+to True here too: without it the whole text is one chunk and nothing is streamed.
 """
 
 import os
@@ -67,6 +68,7 @@ def _stream_fn(model, text, voice, speed, params):
 
     params = dict(params or {})
     audio_prompt_path = _audio_prompt_path(voice, params)
+    params.setdefault("chunked", True)
     return wav_stream(tts_stream(text, audio_prompt_path=audio_prompt_path, **params))
 
 

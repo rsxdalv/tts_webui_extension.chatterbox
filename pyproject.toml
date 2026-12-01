@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tts_webui_extension.chatterbox"
-version = "4.2.4"
+version = "4.3.0"
 description = "A template extension for TTS Generation WebUI"
 readme = "README.md"
 authors = [
@@ -24,6 +24,12 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/rsxdalv/tts_webui_extension.chatterbox"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.package-data]
+"tts_webui_extension.chatterbox" = ["ui/*.json", "ui/*.js"]
 
 [tool.setuptools.packages.find]
 # This will find all namespace packages automatically

@@ -60,22 +60,17 @@ def tts_generator_decorated(*args, **kwargs):
 
 
 def ui():
-    gr.HTML(
+    # Markdown, not gr.HTML: the app's Mirror and Lite views draw Markdown but not HTML.
+    gr.Markdown(
         """
-  <h2 style="text-align: center;">Chatterbox TTS</h2>
+## Chatterbox TTS
 
-  <div style="display: flex; flex-wrap: wrap; gap: 20px;">
-    <div>
-        <strong>Storage Size:</strong> 3.2 GB
-    </div>
-    <div>
-        <strong>VRAM Usage</strong>: Float32: 7 GB, Bfloat16: 4 GB, CPU Offloading Passive VRAM: 0.7 GB
-    </div>
-    <div>
-        For better Russian Stress handling, install the package: <code>pip install "russian-text-stresser @ git+https://github.com/Vuizur/add-stress-to-epub"</code>
-    </div>
-  </div>
-                """
+**Storage Size:** 3.2 GB
+
+**VRAM Usage:** Float32: 7 GB, Bfloat16: 4 GB, CPU Offloading Passive VRAM: 0.7 GB
+
+For better Russian Stress handling, install the package: `pip install "russian-text-stresser @ git+https://github.com/Vuizur/add-stress-to-epub"`
+"""
     )
     with gr.Tabs():
         with gr.Tab("TTS"):

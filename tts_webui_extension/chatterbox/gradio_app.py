@@ -1,4 +1,5 @@
 import functools
+import os
 import gradio as gr
 from gradio_iconbutton import IconButton
 
@@ -358,6 +359,47 @@ def chatterbox_vc():
             api_name="chatterbox_vc",
         )
     ).then(fn=lambda: gr.Button("Convert"), outputs=[btn])
+
+    with gr.Accordion("Batch conversion", open=False):
+        gr.Markdown(
+            "Convert several files with the same reference audio. "
+            "Results are saved to outputs/ like single conversions."
+        )
+        batch_in = gr.File(
+            label="Input Audio Files",
+            file_count="multiple",
+            type="filepath",
+        )
+        batch_btn = gr.Button("Convert batch", variant="primary")
+        batch_log = gr.Textbox(label="Batch log", interactive=False, lines=6)
+        batch_out = gr.Audio(label="Last Output Audio")
+
+        def vc_batch(files, audio_ref, progress=gr.Progress()):
+            if not files:
+                raise gr.Error("Please add at least one input audio file.")
+            if not audio_ref:
+                raise gr.Error("Please provide an Audio Reference above.")
+            paths = [f if isinstance(f, str) else f.name for f in files]
+            log, last_audio = [], None
+            for i, path in enumerate(progress.tqdm(paths, desc="Batch VC")):
+                name = os.path.basename(path)
+                try:
+                    result = vc_decorated(audio_in=path, audio_ref=audio_ref)
+                    last_audio = result["audio_out"]
+                    log.append(
+                        f"[{i + 1}/{len(paths)}] OK: {name} -> "
+                        f"{result.get('folder_root', 'outputs')}"
+                    )
+                except Exception as e:
+                    log.append(f"[{i + 1}/{len(paths)}] FAILED: {name}: {e}")
+            return "\n".join(log), last_audio
+
+        batch_btn.click(
+            fn=vc_batch,
+            inputs=[batch_in, audio_ref],
+            outputs=[batch_log, batch_out],
+            api_name="chatterbox_vc_batch",
+        )
 
 
 if __name__ == "__main__":

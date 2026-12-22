@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tts_webui_extension.chatterbox"
-version = "4.3.2"
+version = "4.3.3"
 description = "A template extension for TTS Generation WebUI"
 readme = "README.md"
 authors = [
@@ -18,7 +18,7 @@ classifiers = [
 ]
 dependencies = [
     "tts_webui_extension.openai_tts_api>=1.5.2",
-    "tts-webui.chatterbox-tts>=0.4.4",
+    "tts-webui.chatterbox-tts>=0.4.5",
     "transformers==4.57.3",
 ]
 

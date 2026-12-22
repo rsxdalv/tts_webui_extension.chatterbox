@@ -89,14 +89,17 @@ def chatterbox_tts_to(model: "ChatterboxTTS", device, dtype):
 def get_model(
     model_name="just_a_placeholder", device=torch.device("cuda"), dtype=torch.float32
 ) -> Union["ChatterboxTTS", "ChatterboxMultilingualTTS"]:
+    # The engine picks map_location with `device in ["cpu", "mps"]`, which a
+    # torch.device never matches, so CUDA-saved weights fail to load off CUDA.
+    device_name = str(device)
     if model_name == "multilingual":
         from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 
-        model = ChatterboxMultilingualTTS.from_pretrained(device=device)
+        model = ChatterboxMultilingualTTS.from_pretrained(device=device_name)
     else:
         from chatterbox.tts import ChatterboxTTS
 
-        model = ChatterboxTTS.from_pretrained(device=device)
+        model = ChatterboxTTS.from_pretrained(device=device_name)
     # having everything on float32 increases performance
     return chatterbox_tts_to(model, device, dtype)
 

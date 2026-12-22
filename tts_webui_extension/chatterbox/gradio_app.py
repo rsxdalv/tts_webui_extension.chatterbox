@@ -342,6 +342,7 @@ def chatterbox_vc():
     with gr.Column():
         audio_in = gr.Audio(label="Input Audio", type="filepath", value=None)
         btn = gr.Button("Convert", variant="primary")
+        unload_model_button("chatterbox-vc")
         audio_ref = gr.Audio(label="Audio Reference", type="filepath", value=None)
     with gr.Column():
         audio_out = gr.Audio(label="Output Audio")

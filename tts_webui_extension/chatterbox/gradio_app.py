@@ -70,6 +70,8 @@ def ui():
 
 **VRAM Usage:** Float32: 7 GB, Bfloat16: 4 GB, CPU Offloading Passive VRAM: 0.7 GB
 
+**Your own weights:** put them in `data/models/chatterbox/english` or `data/models/chatterbox/multilingual` (links work) and nothing is downloaded for that model. Unload the model after changing the folder.
+
 For better Russian Stress handling, install the package: `pip install "russian-text-stresser @ git+https://github.com/Vuizur/add-stress-to-epub"`
 """
     )

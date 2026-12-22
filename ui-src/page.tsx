@@ -58,7 +58,7 @@ export default (
   >
     <div className="grid w-full grid-cols-2 justify-center gap-4">
       <div className="flex flex-col gap-4">
-        <Card title="Text Input" description="Enter the text you want to convert to speech using Chatterbox TTS.">
+        <Card title="Text Input" description="Enter the text you want to convert to speech using Chatterbox TTS. [pause:500] adds 500 ms of silence.">
           <TextArea bind="text" rows={4} placeholder="Enter text to synthesize..." />
         </Card>
         <Card title="Voice Parameters" description="Adjust voice characteristics and generation settings.">

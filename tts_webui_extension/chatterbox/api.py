@@ -16,6 +16,7 @@ from tts_webui.utils.split_text_functions import split_and_recombine_text
 from tts_webui.utils.get_path_from_root import get_path_from_root
 
 from .InterruptionFlag import interruptible, InterruptionFlag
+from .pause_tags import split_pause_tags
 
 
 if TYPE_CHECKING:
@@ -221,6 +222,8 @@ def _tts_generator(
 ):
     device = resolve_device(device)
     dtype = resolve_dtype(dtype)
+    # before the model loads, so that a bad tag is refused at once
+    parts = split_pause_tags(text)
 
     # the CUDA graph backends need torch.cuda
     if not str(device).startswith("cuda"):
@@ -264,17 +267,24 @@ def _tts_generator(
                 },
             )
 
-        texts = (
-            split_and_recombine_text(text, desired_length, max_length)
-            if chunked
-            else [text]
-        )
+        texts = []  # chunks to generate (str) and pauses in seconds (float)
+        for part in parts:
+            if isinstance(part, str) and chunked:
+                texts += split_and_recombine_text(part, desired_length, max_length)
+            else:
+                texts.append(part)
         if halve_first_chunk:
-            texts = (
-                split_and_recombine_text(texts[0], desired_length // 2, max_length // 2)
-                + texts[1:]
-            )
+            for i, part in enumerate(texts):
+                if isinstance(part, str):
+                    texts[i : i + 1] = split_and_recombine_text(
+                        part, desired_length // 2, max_length // 2
+                    )
+                    break
         for i, chunk in enumerate(texts):
+            if isinstance(chunk, float):
+                silence = np.zeros(round(chunk * model.sr), dtype=np.float32)
+                yield {"audio_out": (model.sr, silence)}
+                continue
             if not streaming:
                 progress(i / len(texts), desc=f"Generating chunk: {chunk}")
             for wav in generate_chunk(chunk):

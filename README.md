@@ -16,3 +16,9 @@ To load files you already have, put them in a folder under the TTS WebUI folder.
 * The folder applies everywhere the model is used, the OpenAI API included. If a file is missing, you get an error and nothing is downloaded.
 * If the model is already loaded, unload it after changing the folder.
 * The first time it loads, Multilingual also fetches two Chinese text files that are not part of the folder: word segmentation data from GitHub (kept in `~/.pkuseg`; loading fails without it) and a 2 MB mapping file from Hugging Face (`Cangjie5_TC.json`; if that fails, only Chinese is affected).
+
+## Pauses
+
+`[pause:500]` in the text adds 500 ms of silence (`[pause:1.5s]` is in seconds), at most 60 s a tag and 10 minutes a
+text. The text is cut at the tags and each stretch is generated on its own, on the page, in the Gradio tab and on the
+OpenAI API.

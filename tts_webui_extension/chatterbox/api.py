@@ -102,7 +102,8 @@ LOCAL_MODEL_FILES = {
 
 
 def load_model(model_class, folder, files, device):
-    # a string: the engine only maps CUDA-saved files to CPU or MPS when it gets one
+    # The engine picks map_location with `device in ["cpu", "mps"]`, which a
+    # torch.device never matches, so CUDA-saved weights fail to load off CUDA.
     device = str(device)
     ckpt_dir = get_path_from_root("data", "models", "chatterbox", folder)
     # lexists: a broken link (say, an unplugged drive) is an error, not a reason to download

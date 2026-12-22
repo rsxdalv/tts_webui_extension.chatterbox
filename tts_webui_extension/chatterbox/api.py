@@ -84,21 +84,60 @@ def chatterbox_tts_to(model: "ChatterboxTTS", device, dtype):
     return model
 
 
+# The user's own weights: data/models/chatterbox/<model>/ replaces that model's download.
+LOCAL_MODEL_FILES = {
+    "english": [
+        "ve.safetensors",
+        "t3_cfg.safetensors",
+        "s3gen.safetensors",
+        "tokenizer.json",
+    ],
+    "multilingual": [
+        "ve.pt",
+        "t3_mtl23ls_v2.safetensors",
+        "s3gen.pt",
+        "grapheme_mtl_merged_expanded_v1.json",
+    ],
+}
+
+
+def load_model(model_class, folder, files, device):
+    # The engine picks map_location with `device in ["cpu", "mps"]`, which a
+    # torch.device never matches, so CUDA-saved weights fail to load off CUDA.
+    device = str(device)
+    ckpt_dir = get_path_from_root("data", "models", "chatterbox", folder)
+    # lexists: a broken link (say, an unplugged drive) is an error, not a reason to download
+    if not os.path.lexists(ckpt_dir):
+        return model_class.from_pretrained(device=device)
+    missing = [f for f in files if not os.path.isfile(os.path.join(ckpt_dir, f))]
+    if missing:
+        raise FileNotFoundError(
+            f"{ckpt_dir} is missing {', '.join(missing)}. "
+            "Add the files, or remove the folder to download from Hugging Face."
+        )
+    print(f"Loading Chatterbox from {ckpt_dir}")
+    return model_class.from_local(ckpt_dir, device=device)
+
+
 @manage_model_state("chatterbox")
 def get_model(
     model_name="just_a_placeholder", device=torch.device("cuda"), dtype=torch.float32
 ) -> Union["ChatterboxTTS", "ChatterboxMultilingualTTS"]:
-    # The engine picks map_location with `device in ["cpu", "mps"]`, which a
-    # torch.device never matches, so CUDA-saved weights fail to load off CUDA.
-    device_name = str(device)
     if model_name == "multilingual":
         from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 
-        model = ChatterboxMultilingualTTS.from_pretrained(device=device_name)
+        model = load_model(
+            ChatterboxMultilingualTTS,
+            "multilingual",
+            LOCAL_MODEL_FILES["multilingual"],
+            device,
+        )
     else:
         from chatterbox.tts import ChatterboxTTS
 
-        model = ChatterboxTTS.from_pretrained(device=device_name)
+        model = load_model(
+            ChatterboxTTS, "english", LOCAL_MODEL_FILES["english"], device
+        )
     # having everything on float32 increases performance
     return chatterbox_tts_to(model, device, dtype)
 
@@ -109,7 +148,8 @@ def get_model_vc(
 ):
     from chatterbox.vc import ChatterboxVC
 
-    return ChatterboxVC.from_pretrained(device=device)
+    # voice conversion uses the s3gen of the English model
+    return load_model(ChatterboxVC, "english", ["s3gen.safetensors"], device)
 
 
 def move_model_to_device_and_dtype(device, dtype, cpu_offload):

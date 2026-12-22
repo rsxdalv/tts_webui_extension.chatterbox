@@ -173,11 +173,18 @@ def _tts_generator(
     max_new_tokens=1000,
     max_cache_len=1500,  # Affects the T3 speed, hence important
     initial_forward_pass_backend="eager",
-    generate_token_backend="cudagraphs-manual",
+    generate_token_backend="eager",
     **kwargs,
 ):
     device = resolve_device(device)
     dtype = resolve_dtype(dtype)
+
+    # the CUDA graph backends need torch.cuda
+    if not str(device).startswith("cuda"):
+        if "cudagraphs" in initial_forward_pass_backend:
+            initial_forward_pass_backend = "eager"
+        if "cudagraphs" in generate_token_backend:
+            generate_token_backend = "eager"
 
     print(f"Using device: {device}")
 

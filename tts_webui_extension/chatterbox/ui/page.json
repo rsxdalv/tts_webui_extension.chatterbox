@@ -19,7 +19,7 @@
     "max_length": 300,
     "cpu_offload": false,
     "initial_forward_pass_backend": "eager",
-    "generate_token_backend": "cudagraphs-manual",
+    "generate_token_backend": "eager",
     "max_new_tokens": 1000,
     "max_cache_len": 1500,
     "language_id": "en"

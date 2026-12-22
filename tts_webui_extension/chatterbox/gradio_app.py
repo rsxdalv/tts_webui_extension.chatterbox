@@ -226,7 +226,7 @@ def chatterbox_tts():
                         "cudagraphs-strided",
                         "inductor-strided",
                     ],
-                    value="cudagraphs-manual",
+                    value="eager",
                 )
                 with gr.Row():
                     max_new_tokens = gr.Slider(

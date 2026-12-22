@@ -53,7 +53,7 @@
                 "type": "Card",
                 "props": {
                   "title": "Text Input",
-                  "description": "Enter the text you want to convert to speech using Chatterbox TTS."
+                  "description": "Enter the text you want to convert to speech using Chatterbox TTS. [pause:500] adds 500 ms of silence."
                 },
                 "children": [
                   {

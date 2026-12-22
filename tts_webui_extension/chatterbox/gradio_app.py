@@ -84,7 +84,9 @@ For better Russian Stress handling, install the package: `pip install "russian-t
 
 def chatterbox_tts():
     with gr.Column():
-        text = gr.Textbox(label="Text", lines=3)
+        text = gr.Textbox(
+            label="Text", lines=3, info="[pause:500] adds 500 ms of silence."
+        )
         with gr.Row():
             btn_interrupt = gr.Button("Interrupt next chunk", interactive=False)
             btn_stream = gr.Button("Streaming generation", variant="secondary")
